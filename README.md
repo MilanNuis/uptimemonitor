@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Uptime Monitor
 
-## Getting Started
+Een moderne, full-stack uptime monitoring applicatie gebouwd met Next.js, Prisma en MySQL. Met dit systeem kun je de status van verschillende websites en services in de gaten houden, meldingen beheren en een dashboard inzien.
 
-First, run the development server:
+## 🚀 Project Opzet (A tot Z)
+
+Volg deze stappen om het project lokaal op te zetten:
+
+### 1. Vereisten
+
+Zorg ervoor dat je de volgende software hebt geïnstalleerd:
+
+- **Node.js** (v18 of hoger aanbevolen)
+- **MySQL** of **MariaDB** (bijv. via MAMP, XAMPP of Docker)
+- **Google Cloud Console account** (voor Google OAuth login)
+
+### 2. Installatie
+
+Kloon de repository en installeer de dependencies:
+
+```bash
+npm install
+```
+
+### 3. Omgevingsvariabelen (.env)
+
+Maak een `.env` bestand aan in de root van het project (of kopieer de inhoud van de bestaande `.env` als die er al is). De volgende variabelen zijn vereist:
+
+```env
+DATABASE_URL="mysql://GEBRUIKER:WACHTWOORD@localhost:PORT/DATABASE_NAAM"
+
+# NextAuth configuratie
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="genereer-een-willekeurige-string"
+
+# Google OAuth (Verkrijg deze via Google Cloud Console)
+GOOGLE_ID="jouw-google-client-id"
+GOOGLE_SECRET="jouw-google-client-secret"
+```
+
+### 4. Database Setup
+
+Het project gebruikt Prisma als ORM. Voer de volgende commando's uit om de database te initialiseren:
+
+```bash
+# Genereer de Prisma client
+npx prisma generate
+
+# Push het schema naar je database (maakt de tabellen aan)
+npx prisma db push
+```
+
+### 5. Start de Applicatie
+
+Nu kun je de development server starten:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+De applicatie is nu bereikbaar op [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🏗️ Hoe het in elkaar zit (Architectuur)
 
-## Learn More
+Dit project is gebouwd met het **Next.js App Router** framework. Hieronder volgt een overzicht van de belangrijkste onderdelen:
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Frontend (UI)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Framework:** Next.js 16 (React 19).
+- **Styling:** Tailwind CSS met Shadcn UI components voor de moderne uitstraling.
+- **Thema:** Standaard ingesteld op 'Dark Mode'.
+- **Interactiviteit:** Gebruikt `SWR` voor data fetching en `sonner` voor notificaties.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Backend & Database
 
-## Deploy on Vercel
+- **Database:** MySQL/MariaDB.
+- **ORM:** Prisma. Het schema staat in `prisma/schema.prisma`.
+- **Server Actions:** Alle database mutaties (toevoegen/verwijderen van services) gebeuren via Next.js Server Actions in `app/actions.ts`.
+- **Authenticatie:** NextAuth.js met Google Provider. Alleen gebruikers met de vlag `isAdmin: true` in de database hebben toegang tot het dashboard.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. De Monitor (Het hart van de app)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Scheduler (`lib/scheduler.ts`):** Zodra de server start, wordt er een interval gestart die elke minuut controleert welke services gecheckt moeten worden.
+- **Monitor Logica (`lib/monitor.ts`):**
+  - Haalt de services op uit de database op basis van hun ingestelde interval.
+  - Voert een `fetch` request uit naar de URL van de service.
+  - Meet de responstijd en logt eventuele fouten.
+  - Houdt een historie bij van de laatste 60 checks in een JSON-veld in de database.
+
+### 4. Belangrijke Mappenstructuur
+
+- `/app`: Bevat alle routes (pagina's) en API endpoints.
+  - `/admin`: Beveiligde dashboard omgeving.
+  - `/login`: Inlogpagina.
+- `/components`: Herbruikbare UI componenten (zoals dialogen voor het toevoegen van services).
+- `/lib`: Bevat de kernlogica zoals de database client (`prisma.ts`) en de monitor/scheduler.
+- `/prisma`: Bevat het database schema.
+
+---
+
+## 🛠️ Beheer
+
+Om een gebruiker admin te maken, moet je momenteel handmatig in de database de kolom `isAdmin` op `1` (true) zetten voor de betreffende gebruiker na de eerste keer inloggen.
+
+---
