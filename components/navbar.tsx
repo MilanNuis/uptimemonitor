@@ -11,9 +11,6 @@ export default function Navbar() {
   return (
     <div className="flex justify-between items-center p-4 bg-zinc-800 rounded-lg">
       <div className="flex items-center gap-4">
-        <Link href="/">
-          <Image src="/logo.png" alt=" Uptime Monitor" width={50} height={50} />
-        </Link>
         <h1 className="text-2xl font-bold text-cyan-500">Uptime Monitor</h1>
       </div>
 
